@@ -78,4 +78,42 @@ final class XtoryTest {
             )
         );
     }
+
+    @Test
+    void throwsOnYamlThatIsNotMap() {
+        Assertions.assertAll(
+            () -> MatcherAssert.assertThat(
+                "Throws IllegalArgumentException on an empty YAML",
+                Assertions.assertThrows(
+                    IllegalArgumentException.class,
+                    () -> new XtYaml("").before()
+                ).getMessage(),
+                Matchers.containsString("empty")
+            ),
+            () -> MatcherAssert.assertThat(
+                "Throws IllegalArgumentException on a YAML with only a comment",
+                Assertions.assertThrows(
+                    IllegalArgumentException.class,
+                    () -> new XtYaml(String.format("# nothing%n")).asserts()
+                ).getMessage(),
+                Matchers.containsString("empty")
+            ),
+            () -> MatcherAssert.assertThat(
+                "Throws IllegalArgumentException on a YAML list",
+                Assertions.assertThrows(
+                    IllegalArgumentException.class,
+                    () -> new XtYaml(String.format("- <a/>%n")).xsline()
+                ).getMessage(),
+                Matchers.containsString("ArrayList")
+            ),
+            () -> MatcherAssert.assertThat(
+                "Throws IllegalArgumentException on a YAML scalar",
+                Assertions.assertThrows(
+                    IllegalArgumentException.class,
+                    () -> new XtYaml("hello").map()
+                ).getMessage(),
+                Matchers.containsString("String")
+            )
+        );
+    }
 }

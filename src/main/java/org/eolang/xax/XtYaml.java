@@ -86,10 +86,23 @@ public final class XtYaml implements Xtory {
     }
 
     @Override
+    @SuppressWarnings("unchecked")
     public Map<String, Object> map() {
-        return new Yaml().load(
-            String.class.cast(this.yaml)
-        );
+        final Object loaded = new Yaml().load(this.yaml);
+        if (loaded == null) {
+            throw new IllegalArgumentException(
+                "The YAML is empty, while it must be a map"
+            );
+        }
+        if (!(loaded instanceof Map<?, ?>)) {
+            throw new IllegalArgumentException(
+                String.format(
+                    "The YAML must be a map, while it is %s",
+                    loaded.getClass().getSimpleName()
+                )
+            );
+        }
+        return (Map<String, Object>) loaded;
     }
 
     @Override
